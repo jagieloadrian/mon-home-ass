@@ -20,7 +20,7 @@ spec:
         namespace: flux-system
   values:
     secrets: true
-    image: ghcr.io/jagieloadrian/mon-home-ass:main-20261113234907-bda66d3
+    image: ghcr.io/jagieloadrian/mon-home-ass:main-20261231181238-a7b6ef0
     resources:
       requests:
         cpu: 100m
