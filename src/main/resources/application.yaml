@@ -18,6 +18,10 @@ ktor:
         host: "$REDIS_HOST:localhost"
         port: "$REDIS_PORT:6379"
         ttlMillis: 300000
+    auth:
+        enabled: "$AUTH_ENABLED:true"
+        issuer: "$?OIDC_ISSUER"
+        client_id: "$OIDC_CLIENT_ID:mon-home-ass"
     homeassistant:
         url: "$?HA_URL"
         token: "$?HA_TOKEN"

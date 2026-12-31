@@ -17,6 +17,11 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MigrationDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /raw/recorders:
     get:
       tags:
@@ -31,6 +36,11 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/RecorderDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /raw/schemas:
     get:
       tags:
@@ -45,6 +55,11 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SchemaChangeDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /raw/events:
     get:
       tags:
@@ -59,6 +74,11 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/EventDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /raw/statistics-runs:
     get:
       tags:
@@ -91,6 +111,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /entities:
     get:
       tags:
@@ -111,6 +136,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /statistics-meta:
     get:
       tags:
@@ -137,6 +167,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /statistics/{statisticId}:
     get:
       tags:
@@ -191,6 +226,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /statistics/{statisticId}/short-term:
     get:
       tags:
@@ -245,6 +285,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /statistics/{statisticId}/summary:
     get:
       tags:
@@ -289,6 +334,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /states/{entityId}:
     get:
       tags:
@@ -319,6 +369,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /states/{entityId}/history:
     get:
       tags:
@@ -374,6 +429,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /sensors:
     get:
       tags:
@@ -407,6 +467,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
 components:
   schemas:
     MigrationDto:
@@ -730,3 +795,15 @@ components:
           type:
           - string
           - "null"
+  securitySchemes:
+    oidc:
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/application/o/authorize/
+          tokenUrl: https://auth.example.com/application/o/token/
+          scopes:
+            openid: openid
+            email: email
+            profile: profile
+      description: OAuth2 Authentication
+      type: oauth2

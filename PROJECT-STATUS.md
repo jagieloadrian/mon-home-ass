@@ -1,5 +1,12 @@
 # PROJECT-STATUS
 
+## Done (2026-12-31, branch feature-14/sign-in)
+
+- Every endpoint needs an Authentik access token; groups `mon-home-ass-viewer` and `mon-home-ass-admin` (`/raw`).
+  No `AUTH_ENABLED=false` transition release: nothing calls the API except people, the publisher uses the queue.
+- Swagger UI comes from the webjar instead of unpkg, because the Ktor plugin cannot turn on PKCE.
+- Deploy order: homelab-infra client and groups first, then this service.
+
 ## Done (2026-11-13, branch feature-12/sensor-catalog)
 
 - Sensor catalog `GET /sensors?area=&category=`: name, area, floor, category, unit per `statistics_meta` row.
@@ -73,4 +80,3 @@
 - Before first deploy: `DB_PASSWORD` in Vault `secret/apps/mon-home-ass` (homelab-infra docs/vault.md),
   readonly role + `pg_hba` lines, registration in homelab-infra, GHCR package public
   (`.devops/README.md`).
-- API is unauthenticated and exposed at `mon-home-ass.home.arpa` (LAN only).
