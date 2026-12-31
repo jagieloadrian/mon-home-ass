@@ -29,7 +29,8 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.cors)
     implementation(libs.ktor.server.status.pages)
-    implementation(libs.ktor.server.swagger)
+    implementation(libs.ktor.server.routing.openapi)
+    implementation(libs.ktor.server.auth.jwt)
     implementation(libs.ktor.client.cio)
     implementation(libs.ktor.client.websockets)
 
@@ -41,6 +42,7 @@ dependencies {
     implementation(libs.exposed.jdbc)
     implementation(libs.exposed.kotlin.datetime)
 
+    implementation(libs.swagger.ui)
     implementation(libs.khealth)
     implementation(libs.jedis)
     implementation(libs.jnats)

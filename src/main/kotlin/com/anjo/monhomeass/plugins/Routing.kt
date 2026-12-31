@@ -10,6 +10,8 @@ import com.anjo.monhomeass.repository.StateRepo
 import com.anjo.monhomeass.repository.StatisticMetaRepo
 import com.anjo.monhomeass.repository.StatisticRepo
 import com.anjo.monhomeass.repository.StatisticRunRepo
+import com.anjo.monhomeass.routing.areaRoute
+import com.anjo.monhomeass.routing.consumptionRoute
 import com.anjo.monhomeass.routing.entitiesRoute
 import com.anjo.monhomeass.routing.eventsRoute
 import com.anjo.monhomeass.routing.migrationRoute
@@ -28,7 +30,6 @@ import io.ktor.openapi.OpenApiDoc
 import io.ktor.openapi.OpenApiInfo
 import io.ktor.server.application.Application
 import io.ktor.server.plugins.di.dependencies
-import io.ktor.server.plugins.swagger.swaggerUI
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.OpenApiDocSource
@@ -47,22 +48,30 @@ fun Application.configureRouting() {
     val stateRepo: StateRepo by dependencies
     val statisticRunRepo: StatisticRunRepo by dependencies
     val sensorRepo: SensorRepo by dependencies
+    val signIn = environment.config.signIn()
+    signIn?.let(::configureSignIn)
     routing {
-        route("/raw") {
-            migrationRoute(migrationRepo)
-            recorderRoute(recorderRepo)
-            schemaChangesRoute(schemaChangesRepo)
-            eventsRoute(eventRepo)
-            statisticRunRoute(statisticRunRepo)
+        signedIn(signIn) {
+            allow(signIn, VIEWER, ADMIN)
+            route("/raw") {
+                allow(signIn, ADMIN)
+                migrationRoute(migrationRepo)
+                recorderRoute(recorderRepo)
+                schemaChangesRoute(schemaChangesRepo)
+                eventsRoute(eventRepo)
+                statisticRunRoute(statisticRunRepo)
+            }
+            entitiesRoute(stateMetadataRepo)
+            statisticMetaRoute(statisticMetaRepo)
+            statisticRoute(statisticRepo)
+            statisticShortTermRoute(statisticRepo)
+            statisticSummaryRoute(statisticRepo)
+            stateRoute(stateRepo)
+            stateHistoryRoute(stateRepo)
+            sensorsRoute(sensorRepo)
+            consumptionRoute(statisticRepo)
+            areaRoute(sensorRepo, statisticRepo)
         }
-        entitiesRoute(stateMetadataRepo)
-        statisticMetaRoute(statisticMetaRepo)
-        statisticRoute(statisticRepo)
-        statisticShortTermRoute(statisticRepo)
-        statisticSummaryRoute(statisticRepo)
-        stateRoute(stateRepo)
-        stateHistoryRoute(stateRepo)
-        sensorsRoute(sensorRepo)
     }
 
     val openApiDocInfo = OpenApiDoc(info = OpenApiInfo("Monitor Home Assistant Stats", "1.0"))
@@ -78,9 +87,7 @@ fun Application.configureRouting() {
             }.read(this, openApiDocInfo)
 
     routing {
-        swaggerUI("/swagger") {
-            source = OpenApiDocSource.Text(openApiDoc.content, openApiDoc.contentType)
-        }
+        swaggerRoute(signIn)
         get("/openapi.json") {
             call.respondText(openApiDoc.content, openApiDoc.contentType)
         }

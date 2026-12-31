@@ -37,6 +37,7 @@ spec:
       DB_USER: mon_home_ass
       HA_URL: http://home-assistant.apps.svc.cluster.local:8123
       CORS_HOSTS: ""
+      OIDC_ISSUER: https://auth.${DOMAIN}/application/o/mon-home-ass/
       PUBLISHER: jetstream
       SOURCE_ID: home-assistant
       NATS_URL: nats://nats.apps.svc.cluster.local:4222

@@ -1,8 +1,7 @@
 package com.anjo.monhomeass.tools
 
-import com.anjo.monhomeass.plugins.configureRouting
 import com.anjo.monhomeass.testutils.prepareDatabase
-import com.anjo.monhomeass.testutils.testApplicationConfig
+import com.anjo.monhomeass.testutils.signInConfig
 import io.kotest.core.spec.style.StringSpec
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -15,10 +14,7 @@ class OpenApiSnapshotKtTest :
             testApplication {
                 prepareDatabase()
                 environment {
-                    config = testApplicationConfig()
-                }
-                application {
-                    configureRouting()
+                    config = signInConfig("https://auth.example.com/application/o/mon-home-ass/")
                 }
 
                 File("openapi.json").writeText(client.get("/openapi.json").bodyAsText())

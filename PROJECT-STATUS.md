@@ -1,5 +1,19 @@
 # PROJECT-STATUS
 
+## Done (2026-12-31, branch feature-15/energy-and-areas)
+
+- `GET /statistics/{id}/consumption?period=hour|day&zone=`: differences of the cumulative `sum`. A gap in the readings
+  counts into the first hour after it.
+- `GET /areas/{area}`: sensors of a room with their latest value. Empty until sensors have areas in Home Assistant and
+  `HA_TOKEN` is set (`.devops/scripts/ha-token-to-vault.sh`).
+
+## Done (2026-12-31, branch feature-14/sign-in)
+
+- Every endpoint needs an Authentik access token; groups `mon-home-ass-viewer` and `mon-home-ass-admin` (`/raw`).
+  No `AUTH_ENABLED=false` transition release: nothing calls the API except people, the publisher uses the queue.
+- Swagger UI comes from the webjar instead of unpkg, because the Ktor plugin cannot turn on PKCE.
+- Deploy order: homelab-infra client and groups first, then this service.
+
 ## Done (2026-11-13, branch feature-12/sensor-catalog)
 
 - Sensor catalog `GET /sensors?area=&category=`: name, area, floor, category, unit per `statistics_meta` row.
@@ -62,7 +76,6 @@
 
 - statistics-service `definitions/home-assistant.json`: dimensions `name`, `area`, `floor`, `category`, `unit`
   and dashboard variables area/category (stage 4 of the proposal).
-- Stage 3: per-room summary (`/areas/{area}`) and energy consumption per hour/day from cumulative `sum`.
 - Not checked against a real Home Assistant: registry message fields, `config/floor_registry/list` needs HA 2024.4+
   (older HA: whole registry fetch fails, DB-only catalog), whether a non-admin token may list the registries.
 - Latest-attributes query scans `states` once per cache TTL (5 min); watch it on a large recorder DB.
@@ -73,4 +86,3 @@
 - Before first deploy: `DB_PASSWORD` in Vault `secret/apps/mon-home-ass` (homelab-infra docs/vault.md),
   readonly role + `pg_hba` lines, registration in homelab-infra, GHCR package public
   (`.devops/README.md`).
-- API is unauthenticated and exposed at `mon-home-ass.home.arpa` (LAN only).

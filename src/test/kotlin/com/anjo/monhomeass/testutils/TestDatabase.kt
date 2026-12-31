@@ -77,6 +77,7 @@ fun testApplicationConfig(): MapApplicationConfig {
         "ktor.redis.host" to redis.host,
         "ktor.redis.port" to redis.getMappedPort(6379).toString(),
         "ktor.redis.ttlMillis" to "300000",
+        "ktor.auth.enabled" to "false",
     ).apply {
         put("ktor.application.modules", listOf("com.anjo.monhomeass.ApplicationKt.module"))
     }
@@ -108,6 +109,7 @@ fun testApplicationConfigMariaDb(): MapApplicationConfig {
         "ktor.redis.host" to redis.host,
         "ktor.redis.port" to redis.getMappedPort(6379).toString(),
         "ktor.redis.ttlMillis" to "300000",
+        "ktor.auth.enabled" to "false",
     ).apply {
         put("ktor.application.modules", listOf("com.anjo.monhomeass.ApplicationKt.module"))
     }
@@ -139,6 +141,7 @@ fun testApplicationConfigMySql(): MapApplicationConfig {
         "ktor.redis.host" to redis.host,
         "ktor.redis.port" to redis.getMappedPort(6379).toString(),
         "ktor.redis.ttlMillis" to "300000",
+        "ktor.auth.enabled" to "false",
     ).apply {
         put("ktor.application.modules", listOf("com.anjo.monhomeass.ApplicationKt.module"))
     }
@@ -156,6 +159,7 @@ fun testApplicationConfigSqlite(): MapApplicationConfig {
         "ktor.redis.host" to redis.host,
         "ktor.redis.port" to redis.getMappedPort(6379).toString(),
         "ktor.redis.ttlMillis" to "300000",
+        "ktor.auth.enabled" to "false",
     ).apply {
         put("ktor.application.modules", listOf("com.anjo.monhomeass.ApplicationKt.module"))
     }

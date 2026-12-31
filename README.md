@@ -22,7 +22,7 @@ Start the server on `http://localhost:8080`. The database comes from `ktor.datab
 instead:
 
 ```bash
-./gradlew run
+AUTH_ENABLED=false ./gradlew run
 ```
 
 Compile and run the tests (Testcontainers, so Docker must be running):
@@ -32,6 +32,20 @@ Compile and run the tests (Testcontainers, so Docker must be running):
 ```
 
 Swagger UI: `http://localhost:8080/swagger`
+
+## Sign-in
+
+Every endpoint except the health probes and the API description needs an access token from Authentik
+(`Authorization: Bearer <token>`). Without a valid one the answer is 401, without the right group 403.
+
+| Group | Access |
+|-------|--------|
+| `mon-home-ass-viewer` | statistics, states, entities, sensors |
+| `mon-home-ass-admin` | the same and the recorder internals under `/raw` |
+
+People sign in on `/swagger` with the Authorize button (leave the client secret empty). Settings: `OIDC_ISSUER` (required),
+`OIDC_CLIENT_ID` (default `mon-home-ass`, also the expected audience). `AUTH_ENABLED=false` turns sign-in off and is for
+local development only. The statistics publisher does not use this API and is not affected.
 
 Cross-origin browser calls are allowed only from the hosts in `CORS_HOSTS`: comma-separated, without scheme (`http`
 and `https` both match), e.g. `statistics.home.arpa,localhost:8081`; default `localhost:8080`, empty = no
