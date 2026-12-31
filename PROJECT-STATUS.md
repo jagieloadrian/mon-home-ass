@@ -1,5 +1,12 @@
 # PROJECT-STATUS
 
+## Done (2026-12-31, branch feature-15/energy-and-areas)
+
+- `GET /statistics/{id}/consumption?period=hour|day&zone=`: differences of the cumulative `sum`. A gap in the readings
+  counts into the first hour after it.
+- `GET /areas/{area}`: sensors of a room with their latest value. Empty until sensors have areas in Home Assistant and
+  `HA_TOKEN` is set (`.devops/scripts/ha-token-to-vault.sh`).
+
 ## Done (2026-12-31, branch feature-14/sign-in)
 
 - Every endpoint needs an Authentik access token; groups `mon-home-ass-viewer` and `mon-home-ass-admin` (`/raw`).
@@ -69,7 +76,6 @@
 
 - statistics-service `definitions/home-assistant.json`: dimensions `name`, `area`, `floor`, `category`, `unit`
   and dashboard variables area/category (stage 4 of the proposal).
-- Stage 3: per-room summary (`/areas/{area}`) and energy consumption per hour/day from cumulative `sum`.
 - Not checked against a real Home Assistant: registry message fields, `config/floor_registry/list` needs HA 2024.4+
   (older HA: whole registry fetch fails, DB-only catalog), whether a non-admin token may list the registries.
 - Latest-attributes query scans `states` once per cache TTL (5 min); watch it on a large recorder DB.

@@ -10,6 +10,8 @@ import com.anjo.monhomeass.repository.StateRepo
 import com.anjo.monhomeass.repository.StatisticMetaRepo
 import com.anjo.monhomeass.repository.StatisticRepo
 import com.anjo.monhomeass.repository.StatisticRunRepo
+import com.anjo.monhomeass.routing.areaRoute
+import com.anjo.monhomeass.routing.consumptionRoute
 import com.anjo.monhomeass.routing.entitiesRoute
 import com.anjo.monhomeass.routing.eventsRoute
 import com.anjo.monhomeass.routing.migrationRoute
@@ -67,6 +69,8 @@ fun Application.configureRouting() {
             stateRoute(stateRepo)
             stateHistoryRoute(stateRepo)
             sensorsRoute(sensorRepo)
+            consumptionRoute(statisticRepo)
+            areaRoute(sensorRepo, statisticRepo)
         }
     }
 

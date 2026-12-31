@@ -339,6 +339,68 @@ paths:
         - openid
         - email
         - profile
+  /statistics/{statisticId}/consumption:
+    get:
+      tags:
+      - Statistics
+      summary: Consumption per hour or day, counted from a cumulative meter
+      parameters:
+      - name: statisticId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: period
+        in: query
+        description: hour (default) or day
+        schema:
+          type: string
+      - name: zone
+        in: query
+        description: Time zone of the days, e.g. Europe/Warsaw. Default UTC.
+        schema:
+          type: string
+      - name: from
+        in: query
+        schema:
+          type: integer
+      - name: to
+        in: query
+        schema:
+          type: integer
+      responses:
+        "200":
+          description: Oldest first, in the unit of the meter. Empty when the statistic
+            is not a meter.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsumptionDto"
+        "400":
+          description: period/zone/from/to present but unparseable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+        "404":
+          description: Unknown statisticId.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+        "503":
+          description: Recorder database unreachable or query failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
   /states/{entityId}:
     get:
       tags:
@@ -461,6 +523,43 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SensorDto"
+        "503":
+          description: Recorder database unreachable or query failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+      security:
+      - oidc:
+        - openid
+        - email
+        - profile
+  /areas/{area}:
+    get:
+      tags:
+      - Sensors
+      summary: One room with the latest value of each of its sensors
+      parameters:
+      - name: area
+        in: path
+        description: Exact area name.
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The room, its floor and its sensors. A value is at most about
+            ten minutes old.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaDto"
+        "404":
+          description: No sensor has this area.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
         "503":
           description: Recorder database unreachable or query failed.
           content:
@@ -741,6 +840,17 @@ components:
           type:
           - number
           - "null"
+    ConsumptionDto:
+      type: object
+      title: ConsumptionDto
+      required:
+      - startTs
+      - consumption
+      properties:
+        startTs:
+          type: integer
+        consumption:
+          type: number
     StateDto:
       type: object
       title: StateDto
@@ -795,6 +905,49 @@ components:
           type:
           - string
           - "null"
+    AreaSensorDto:
+      type: object
+      title: AreaSensorDto
+      required:
+      - entityId
+      - name
+      - category
+      properties:
+        entityId:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          type:
+          - string
+          - "null"
+        value:
+          type:
+          - number
+          - "null"
+        updatedTs:
+          type:
+          - integer
+          - "null"
+    AreaDto:
+      type: object
+      title: AreaDto
+      required:
+      - area
+      - sensors
+      properties:
+        area:
+          type: string
+        floor:
+          type:
+          - string
+          - "null"
+        sensors:
+          type: array
+          items:
+            $ref: "#/components/schemas/AreaSensorDto"
   securitySchemes:
     oidc:
       flows:
