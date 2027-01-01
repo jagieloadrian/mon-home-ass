@@ -20,10 +20,10 @@
   - Without `HA_TOKEN`: from the recorder DB (`friendly_name`, `device_class`, unit of the latest state
     attributes; `statistics_meta` name/unit/unit_class).
   - With `HA_URL` + `HA_TOKEN`: plus Home Assistant registries over the WebSocket API (entity/device/area/floor):
-    user-given names, area (entity or its device), floor, `entity_category` diagnostic/config -> `diagnostic`.
+    area (entity or its device), floor, `entity_category` diagnostic/config -> `diagnostic`.
     HA unreachable or token rejected -> DB-only catalog, warning in the log.
   - Category from `device_class` (climate, air-quality, energy, utility, battery, light, diagnostic), fallback
-    `unit_class`, else `other`. Duplicate names get ` 2`, ` 3`.
+    `unit_class`, else `other`. Names are the Home Assistant `friendly_name`; duplicates get ` (<area>)`, then ` 2`, ` 3`.
 - Publisher dims: `statistic_id` plus `name`, `area`, `floor`, `category`, `unit`; everything is published.
 - Recorder internals moved under `/raw`: `/raw/migrations`, `/raw/schemas`, `/raw/recorders`,
   `/raw/statistics-runs`, `/raw/events`.

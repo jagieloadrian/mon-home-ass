@@ -17,8 +17,8 @@ private fun registries(vararg entities: HaRegistries.Entity) =
         entities = entities.toList(),
         devices =
             listOf(
-                HaRegistries.Device(id = "aqara", nameByUser = null, areaId = "kitchen"),
-                HaRegistries.Device(id = "plug", nameByUser = "Desk plug", areaId = "office"),
+                HaRegistries.Device(id = "aqara", areaId = "kitchen"),
+                HaRegistries.Device(id = "plug", areaId = "office"),
             ),
         areas =
             listOf(
@@ -33,8 +33,8 @@ class SensorCatalogKtTest :
 
         "should take the area from the device and the floor from the area when the entity has no area of its own" {
             // given
-            val input = listOf(source("sensor.0x00158d0001a2b3c4_temperature", "0x00158d0001a2b3c4 temperature", "temperature"))
-            val entity = HaRegistries.Entity("sensor.0x00158d0001a2b3c4_temperature", deviceId = "aqara")
+            val input = listOf(source("sensor.air_temperature", "Air sensor Temperature", "temperature"))
+            val entity = HaRegistries.Entity("sensor.air_temperature", deviceId = "aqara")
 
             // when
             val result = sensorCatalog(input, registries(entity))
@@ -42,7 +42,7 @@ class SensorCatalogKtTest :
             // then
             result shouldBe
                 listOf(
-                    SensorDto("sensor.0x00158d0001a2b3c4_temperature", "Kitchen temperature", "Kitchen", "Ground floor", "climate", null),
+                    SensorDto("sensor.air_temperature", "Air sensor Temperature", "Kitchen", "Ground floor", "climate", null),
                 )
         }
 
@@ -59,54 +59,42 @@ class SensorCatalogKtTest :
             result.single().floor shouldBe null
         }
 
-        "should name the sensor after the entity override when the user renamed the entity" {
+        "should keep the Home Assistant name of each sensor when one device has several" {
             // given
-            val input = listOf(source("sensor.plug_power", "Plug power", "power"))
-            val entity = HaRegistries.Entity("sensor.plug_power", name = "Desk power", deviceId = "plug")
-
-            // when
-            val result = sensorCatalog(input, registries(entity))
-
-            // then
-            result.single().name shouldBe "Desk power"
-        }
-
-        "should name the sensor after the user device name and the entity name when the entity has an entity name" {
-            // given
-            val input = listOf(source("sensor.plug_power", "Plug power", "power"), source("sensor.plug_state", "Plug"))
+            val input = listOf(source("sensor.plug_power", "Plug Power", "power"), source("sensor.plug_voltage", "Plug Voltage", "voltage"))
             val entities =
                 arrayOf(
-                    HaRegistries.Entity("sensor.plug_power", originalName = "Power", hasEntityName = true, deviceId = "plug"),
-                    HaRegistries.Entity("sensor.plug_state", originalName = "Power", hasEntityName = false, deviceId = "plug"),
+                    HaRegistries.Entity("sensor.plug_power", deviceId = "plug"),
+                    HaRegistries.Entity("sensor.plug_voltage", deviceId = "plug"),
                 )
 
             // when
             val result = sensorCatalog(input, registries(*entities))
 
             // then
-            result.map { it.name } shouldBe listOf("Desk plug Power", "Desk plug")
+            result.map { it.name } shouldBe listOf("Plug Power", "Plug Voltage")
         }
 
-        "should name the sensor after the area and the device class when no user name is set" {
+        "should add the area to repeated names when the sensors are in different areas" {
             // given
-            val input = listOf(source("sensor.aqara_co2", "Aqara co2", "carbon_dioxide"), source("sensor.aqara_x", "Aqara x"))
+            val input = listOf(source("sensor.a", "Battery"), source("sensor.b", "Battery"), source("sensor.c", "Battery"))
             val entities =
                 arrayOf(
-                    HaRegistries.Entity("sensor.aqara_co2", originalName = "CO2", deviceId = "aqara"),
-                    HaRegistries.Entity("sensor.aqara_x", originalName = "Uptime", deviceId = "aqara"),
+                    HaRegistries.Entity("sensor.a", areaId = "kitchen"),
+                    HaRegistries.Entity("sensor.b", areaId = "office"),
                 )
 
             // when
             val result = sensorCatalog(input, registries(*entities))
 
             // then
-            result.map { it.name } shouldBe listOf("Kitchen carbon dioxide", "Kitchen Uptime")
+            result.map { it.name } shouldBe listOf("Battery (Kitchen)", "Battery (Office)", "Battery")
         }
 
-        "should keep the recorder name when the entity has neither a user name nor an area" {
+        "should keep the recorder name when the entity has no area" {
             // given
             val input = listOf(source("sensor.outdoor_temperature", "Outdoor temperature", "temperature"))
-            val entity = HaRegistries.Entity("sensor.outdoor_temperature", originalName = "Temperature")
+            val entity = HaRegistries.Entity("sensor.outdoor_temperature")
 
             // when
             val result = sensorCatalog(input, registries(entity))
@@ -115,9 +103,9 @@ class SensorCatalogKtTest :
             result shouldBe listOf(SensorDto("sensor.outdoor_temperature", "Outdoor temperature", null, null, "climate", null))
         }
 
-        "should suffix repeated names in entity id order when two sensors resolve to the same name" {
+        "should suffix repeated names in entity id order when two sensors of one area share a name" {
             // given
-            val input = listOf(source("sensor.b", deviceClass = "temperature"), source("sensor.a", deviceClass = "temperature"))
+            val input = listOf(source("sensor.b", "Temperature"), source("sensor.a", "Temperature"))
             val entities = arrayOf(HaRegistries.Entity("sensor.a", deviceId = "aqara"), HaRegistries.Entity("sensor.b", deviceId = "aqara"))
 
             // when
@@ -125,7 +113,7 @@ class SensorCatalogKtTest :
 
             // then
             result.map { it.entityId to it.name } shouldBe
-                listOf("sensor.a" to "Kitchen temperature", "sensor.b" to "Kitchen temperature 2")
+                listOf("sensor.a" to "Temperature (Kitchen)", "sensor.b" to "Temperature (Kitchen) 2")
         }
 
         "should put the sensor into the diagnostic category when its entity category is diagnostic or config" {

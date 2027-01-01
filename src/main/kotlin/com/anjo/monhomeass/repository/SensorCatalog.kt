@@ -89,25 +89,12 @@ internal fun sensorCatalog(
             val device = entity.deviceId?.let { devices[it] }
             val area = (entity.areaId ?: device?.areaId)?.let { areas[it] }
             sensor.copy(
-                name = registryName(entity, device, area, source.deviceClass) ?: sensor.name,
                 area = area?.name,
                 floor = area?.floorId?.let { floors[it]?.name },
                 category = if (entity.entityCategory in DIAGNOSTIC_ENTITY_CATEGORIES) DIAGNOSTIC else sensor.category,
             )
         }.withUniqueNames()
 }
-
-private fun registryName(
-    entity: HaRegistries.Entity,
-    device: HaRegistries.Device?,
-    area: HaRegistries.Area?,
-    deviceClass: String?,
-): String? =
-    entity.name
-        ?: device?.nameByUser?.let { deviceName ->
-            entity.originalName?.takeIf { entity.hasEntityName }?.let { "$deviceName $it" } ?: deviceName
-        }
-        ?: area?.let { (deviceClass?.replace('_', ' ') ?: entity.originalName)?.let { what -> "${area.name} $what" } }
 
 private fun SensorSource.toSensorDto(): SensorDto =
     SensorDto(
@@ -132,8 +119,9 @@ private fun prettyName(entityId: String): String =
         .replaceFirstChar { it.uppercase() }
 
 private fun List<SensorDto>.withUniqueNames(): List<SensorDto> {
+    val repeated = groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
     val counts = mutableMapOf<String, Int>()
-    return map { sensor ->
+    return map { if (it.name in repeated && it.area != null) it.copy(name = "${it.name} (${it.area})") else it }.map { sensor ->
         val count = counts.getOrDefault(sensor.name, 0) + 1
         counts[sensor.name] = count
         if (count == 1) sensor else sensor.copy(name = "${sensor.name} $count")
