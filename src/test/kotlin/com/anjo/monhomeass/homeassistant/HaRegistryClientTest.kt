@@ -41,13 +41,11 @@ private val EXPECTED_REGISTRIES =
             listOf(
                 HaRegistries.Entity(
                     entityId = "sensor.kitchen_co2",
-                    originalName = "CO2",
-                    hasEntityName = true,
                     deviceId = "dev1",
                     entityCategory = "diagnostic",
                 ),
             ),
-        devices = listOf(HaRegistries.Device(id = "dev1", nameByUser = "Air", areaId = "kitchen")),
+        devices = listOf(HaRegistries.Device(id = "dev1", areaId = "kitchen")),
         areas = listOf(HaRegistries.Area(areaId = "kitchen", name = "Kitchen", floorId = "ground")),
         floors = listOf(HaRegistries.Floor(floorId = "ground", name = "Ground floor")),
     )

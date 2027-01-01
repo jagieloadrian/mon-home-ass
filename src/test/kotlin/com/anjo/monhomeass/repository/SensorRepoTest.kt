@@ -82,7 +82,7 @@ class SensorRepoTest :
 
             // then
             result shouldBe
-                listOf(SensorDto("sensor.kitchen_co2", "Kitchen carbon dioxide", "Kitchen", "Ground floor", "air-quality", "ppm"))
+                listOf(SensorDto("sensor.kitchen_co2", "Kitchen CO2", "Kitchen", "Ground floor", "air-quality", "ppm"))
             coVerify(exactly = 1) { registryClient.fetch() }
         }
 

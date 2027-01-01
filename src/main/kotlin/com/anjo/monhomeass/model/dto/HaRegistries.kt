@@ -11,9 +11,6 @@ data class HaRegistries(
     @Serializable
     data class Entity(
         val entityId: String,
-        val name: String? = null,
-        val originalName: String? = null,
-        val hasEntityName: Boolean = false,
         val deviceId: String? = null,
         val areaId: String? = null,
         val entityCategory: String? = null,
@@ -22,7 +19,6 @@ data class HaRegistries(
     @Serializable
     data class Device(
         val id: String,
-        val nameByUser: String? = null,
         val areaId: String? = null,
     )
 
